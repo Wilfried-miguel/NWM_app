@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Demandes de suppression{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="bi bi-trash"></i> Demandes de suppression</h4>
+</div>
+
+{% if requests %}
+<div class="card shadow">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Produit</th>
+          <th>Demandé par</th>
+          <th>Raison</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td><strong>{{ r.product_name }}</strong></td>
+          <td>{{ r.requester }}</td>
+          <td>{{ r.reason }}</td>
+          <td class="text-muted small">{{ r.created_at }}</td>
+          <td>
+            {% if r.status == 'en_attente' %}
+              <span class="badge bg-warning text-dark">En attente</span>
+            {% elif r.status == 'approuve' %}
+              <span class="badge bg-danger">Approuvé</span>
+            {% else %}
+              <span class="badge bg-secondary">Rejeté</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.status == 'en_attente' %}
+            <form method="POST" action="{{ url_for('delete_requests.approve', request_id=r.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-danger" onclick="return confirm('Confirmer la suppression du produit « {{ r.product_name }} » ?')">
+                <i class="bi bi-check-lg"></i> Approuver
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('delete_requests.reject', request_id=r.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-x-lg"></i> Rejeter
+              </button>
+            </form>
+            {% else %}
+              <span class="text-muted small">Traité par {{ r.resolver }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-check-circle" style="font-size:3rem;"></i>
+  <p class="mt-2">Aucune demande de suppression en cours.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Payer la commande #{{ order.id }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow">
+      <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="bi bi-cash-stack"></i> Enregistrer un paiement fournisseur</h5>
+      </div>
+      <div class="card-body">
+
+        <!-- Récapitulatif commande -->
+        <div class="alert alert-info">
+          <strong>Commande #{{ order.id }}</strong><br/>
+          Fournisseur : <strong>{{ order.supplier_name }}</strong><br/>
+          Quantité : {{ order.quantity }} unités<br/>
+          {% if order.notes %}Notes : {{ order.notes }}{% endif %}
+        </div>
+
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Montant payé (FCFA) <span class="text-danger">*</span></label>
+            <input type="number" name="amount" class="form-control" min="0" step="0.01" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Mode de paiement <span class="text-danger">*</span></label>
+            <select name="payment_method" class="form-select" required>
+              <option value="especes">Espèces</option>
+              <option value="virement">Virement bancaire</option>
+              <option value="cheque">Chèque</option>
+              <option value="mobile">Mobile money</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Notes / Référence</label>
+            <input type="text" name="notes" class="form-control"
+                   placeholder="N° de reçu, référence virement..." />
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-check-lg"></i> Confirmer le paiement
+            </button>
+            <a href="{{ url_for('suppliers.index') }}" class="btn btn-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

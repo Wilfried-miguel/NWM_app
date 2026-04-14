@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Commandes fournisseurs{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="bi bi-truck"></i> Commandes fournisseurs</h4>
+  <a href="{{ url_for('suppliers.add') }}" class="btn btn-success">
+    <i class="bi bi-plus-lg"></i> Nouvelle commande
+  </a>
+</div>
+
+{% if orders %}
+<div class="card shadow">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Produit</th>
+          <th>Fournisseur</th>
+          <th>Quantité</th>
+          <th>Demandé par</th>
+          <th>Date</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>{{ o.id }}</td>
+          <td><strong>{{ o.product_name }}</strong></td>
+          <td>{{ o.supplier_name }}</td>
+          <td>{{ o.quantity }}</td>
+          <td>{{ o.requester }}</td>
+          <td class="text-muted small">{{ o.created_at }}</td>
+          <td>
+            {% if o.status == 'en_attente' %}
+              <span class="badge bg-warning text-dark">En attente</span>
+            {% elif o.status == 'recu' %}
+              <span class="badge bg-success">Reçu</span>
+            {% else %}
+              <span class="badge bg-secondary">Annulé</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if o.status == 'en_attente' %}
+            <form method="POST" action="{{ url_for('suppliers.receive', order_id=o.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-success" onclick="return confirm('Marquer comme reçu ? Le stock sera mis à jour.')">
+                <i class="bi bi-check-lg"></i> Reçu
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('suppliers.cancel', order_id=o.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Annuler cette commande ?')">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </form>
+            {% else %}
+              <span class="text-muted small">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-truck" style="font-size:3rem;"></i>
+  <p class="mt-2">Aucune commande fournisseur enregistrée.</p>
+  <a href="{{ url_for('suppliers.add') }}" class="btn btn-success">Créer la première commande</a>
+</div>
+{% endif %}
+{% endblock %}

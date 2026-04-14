@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Ventes de la session{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="bi bi-receipt"></i> Ventes — Session de {{ sess.username }}</h4>
+  <a href="{{ url_for('seller_activity.all_sessions') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+<!-- Infos session -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 bg-light text-center p-3">
+      <div class="text-muted small">Connexion</div>
+      <div class="fw-bold">{{ sess.login_at }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 bg-light text-center p-3">
+      <div class="text-muted small">Déconnexion</div>
+      <div class="fw-bold">
+        {% if sess.logout_at %}{{ sess.logout_at }}{% else %}<span class="text-success">En ligne</span>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 bg-primary text-white text-center p-3">
+      <div class="small">Durée</div>
+      <div class="fw-bold">
+        {% if sess.duration_minutes %}
+          {% set h = (sess.duration_minutes // 60) %}
+          {% set m = (sess.duration_minutes % 60) %}
+          {{ h }}h{{ "%02d"|format(m) }}
+        {% else %}En cours{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 bg-success text-white text-center p-3">
+      <div class="small">Total ventes</div>
+      <div class="fw-bold">
+        {% set total = namespace(val=0) %}
+        {% for s in sales %}{% set total.val = total.val + s.total_price %}{% endfor %}
+        {{ "%.0f"|format(total.val) }} FCFA
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if sales %}
+<div class="card shadow">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Produit</th>
+          <th>Quantité</th>
+          <th>Prix unitaire</th>
+          <th>Total</th>
+          <th>Heure</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td>{{ s.id }}</td>
+          <td><strong>{{ s.product_name }}</strong></td>
+          <td>{{ s.quantity }}</td>
+          <td>{{ "%.2f"|format(s.unit_price) }} FCFA</td>
+          <td class="text-success fw-bold">{{ "%.2f"|format(s.total_price) }} FCFA</td>
+          <td class="text-muted small">{{ s.sale_date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-cart-x" style="font-size:3rem;"></i>
+  <p class="mt-2">Aucune vente effectuée durant cette session.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Mon activité{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-person-lines-fill"></i> Mon activité — Gestionnaire</h4>
+
+<ul class="nav nav-tabs mb-4" id="activityTabs">
+  <li class="nav-item">
+    <a class="nav-link active" data-bs-toggle="tab" href="#tab-orders">
+      <i class="bi bi-truck"></i> Mes commandes ({{ orders|length }})
+    </a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" data-bs-toggle="tab" href="#tab-payments">
+      <i class="bi bi-cash-stack"></i> Mes paiements ({{ payments|length }})
+    </a>
+  </li>
+</ul>
+
+<div class="tab-content">
+
+  <!-- Onglet Commandes -->
+  <div class="tab-pane fade show active" id="tab-orders">
+    {% if orders %}
+    <div class="card shadow">
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th>
+              <th>Produit</th>
+              <th>Fournisseur</th>
+              <th>Quantité</th>
+              <th>Date commande</th>
+              <th>Date réception</th>
+              <th>Statut</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for o in orders %}
+            <tr>
+              <td>{{ o.id }}</td>
+              <td><strong>{{ o.product_name }}</strong></td>
+              <td>{{ o.supplier_name }}</td>
+              <td>{{ o.quantity }}</td>
+              <td class="text-muted small">{{ o.created_at }}</td>
+              <td class="text-muted small">{{ o.received_at or '—' }}</td>
+              <td>
+                {% if o.status == 'en_attente' %}
+                  <span class="badge bg-warning text-dark">En attente</span>
+                {% elif o.status == 'recu' %}
+                  <span class="badge bg-info">Reçu — À payer</span>
+                {% elif o.status == 'paye' %}
+                  <span class="badge bg-success">Payé</span>
+                {% else %}
+                  <span class="badge bg-secondary">Annulé</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if o.status == 'recu' %}
+                  <a href="{{ url_for('payments.pay', order_id=o.id) }}"
+                     class="btn btn-sm btn-warning">
+                    <i class="bi bi-cash"></i> Payer
+                  </a>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">
+      <i class="bi bi-truck" style="font-size:2.5rem;"></i>
+      <p class="mt-2">Aucune commande effectuée.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Onglet Paiements -->
+  <div class="tab-pane fade" id="tab-payments">
+    {% if payments %}
+    <div class="card shadow">
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th>
+              <th>Produit</th>
+              <th>Fournisseur</th>
+              <th>Montant</th>
+              <th>Mode</th>
+              <th>Date paiement</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td>{{ p.id }}</td>
+              <td><strong>{{ p.product_name }}</strong></td>
+              <td>{{ p.supplier_name }}</td>
+              <td class="fw-bold text-danger">{{ "%.2f"|format(p.amount) }} FCFA</td>
+              <td>
+                {% if p.payment_method == 'especes' %}
+                  <span class="badge bg-success">Espèces</span>
+                {% elif p.payment_method == 'virement' %}
+                  <span class="badge bg-primary">Virement</span>
+                {% elif p.payment_method == 'cheque' %}
+                  <span class="badge bg-secondary">Chèque</span>
+                {% else %}
+                  <span class="badge bg-info">{{ p.payment_method }}</span>
+                {% endif %}
+              </td>
+              <td class="text-muted small">{{ p.paid_at }}</td>
+              <td class="text-muted small">{{ p.notes or '—' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">
+      <i class="bi bi-cash" style="font-size:2.5rem;"></i>
+      <p class="mt-2">Aucun paiement enregistré.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-5">
+    {% if product.image_path %}
+      <img src="{{ url_for('static', filename=product.image_path) }}" class="img-fluid rounded shadow" alt="{{ product.name }}" />
+    {% else %}
+      <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height:300px;">
+        <i class="bi bi-image text-muted" style="font-size:5rem;"></i>
+      </div>
+    {% endif %}
+  </div>
+  <div class="col-md-7">
+    <h3>{{ product.name }}</h3>
+    {% if product.category %}
+      <span class="badge bg-secondary mb-2">{{ product.category }}</span>
+    {% endif %}
+    <p class="text-muted">{{ product.description or 'Aucune description disponible.' }}</p>
+    <h4 class="text-primary fw-bold">{{ "%.2f"|format(product.price) }} FCFA</h4>
+    <hr />
+    <h6>Stock actuel</h6>
+    {% if stock %}
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <span class="fs-4 fw-bold {% if stock.quantity <= stock.min_quantity %}text-danger{% else %}text-success{% endif %}">
+          {{ stock.quantity }} unités
+        </span>
+        {% if stock.quantity <= stock.min_quantity %}
+          <span class="badge bg-danger"><i class="bi bi-exclamation-triangle"></i> Stock bas</span>
+        {% endif %}
+      </div>
+      <p class="text-muted small">Seuil minimum : {{ stock.min_quantity }} unités</p>
+    {% else %}
+      <p class="text-muted">Aucune info stock.</p>
+    {% endif %}
+    <div class="d-flex gap-2 mt-3">
+      <a href="{{ url_for('products.edit', product_id=product.id) }}" class="btn btn-warning">
+        <i class="bi bi-pencil"></i> Modifier
+      </a>
+      <a href="{{ url_for('stock.index') }}" class="btn btn-outline-primary">
+        <i class="bi bi-archive"></i> Gérer le stock
+      </a>
+      <a href="{{ url_for('products.index') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Retour
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

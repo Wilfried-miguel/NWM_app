@@ -1,0 +1,46 @@
+body {
+  background-color: #f4f6f9;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.navbar-brand {
+  font-size: 1.3rem;
+  letter-spacing: 1px;
+}
+
+.card {
+  border: none;
+  border-radius: 12px;
+}
+
+.card-header {
+  border-radius: 12px 12px 0 0 !important;
+  font-size: 1rem;
+}
+
+.product-img {
+  height: 200px;
+  object-fit: cover;
+}
+
+.product-img-placeholder {
+  height: 200px;
+}
+
+.table th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge {
+  font-size: 0.75rem;
+}
+
+.alert {
+  border-radius: 10px;
+}
+
+main {
+  min-height: calc(100vh - 56px);
+}

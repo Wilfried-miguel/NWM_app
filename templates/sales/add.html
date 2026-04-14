@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle vente{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="bi bi-cart-plus"></i> Enregistrer une vente</h5>
+      </div>
+      <div class="card-body">
+        <form method="POST" id="saleForm">
+
+          <!-- Sélection produit -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">Produit <span class="text-danger">*</span></label>
+            <select name="product_id" id="product_select" class="form-select form-select-lg" required
+                    onchange="onProductChange(this)">
+              <option value="">-- Sélectionner un produit --</option>
+              {% for p in products %}
+                {% set stock_qty = stock_map.get(p.id, 0) %}
+                <option value="{{ p.id }}"
+                        data-price="{{ p.price }}"
+                        data-stock="{{ stock_qty }}"
+                        {% if stock_qty == 0 %}disabled{% endif %}>
+                  {{ p.name }} — {{ "%.0f"|format(p.price) }} FCFA
+                  {% if stock_qty == 0 %}(Rupture de stock)
+                  {% else %}(Stock : {{ stock_qty }}){% endif %}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Info stock dynamique -->
+          <div id="stockInfo" class="d-none mb-3">
+            <div class="alert mb-0 py-2" id="stockAlert">
+              <i class="bi bi-archive"></i>
+              Stock disponible : <strong id="stockQty">—</strong> unités
+            </div>
+          </div>
+
+          <!-- Prix unitaire -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">Prix unitaire (FCFA) <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <input type="number" name="unit_price" id="unit_price" class="form-control form-control-lg"
+                     min="0" step="1" required placeholder="0" />
+              <span class="input-group-text">FCFA</span>
+            </div>
+          </div>
+
+          <!-- Quantité -->
+          <div class="mb-3">
+            <label class="form-label fw-bold">Quantité <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <button type="button" class="btn btn-outline-secondary" onclick="changeQty(-1)">
+                <i class="bi bi-dash-lg"></i>
+              </button>
+              <input type="number" name="quantity" id="quantity" class="form-control form-control-lg text-center"
+                     min="1" value="1" required oninput="updateTotal()" />
+              <button type="button" class="btn btn-outline-secondary" onclick="changeQty(1)">
+                <i class="bi bi-plus-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Total calculé -->
+          <div class="card bg-light mb-4">
+            <div class="card-body py-3 d-flex justify-content-between align-items-center">
+              <span class="fw-bold text-muted">Total estimé :</span>
+              <span class="fw-bold text-success fs-4" id="totalDisplay">0 FCFA</span>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-success btn-lg">
+              <i class="bi bi-check-circle"></i> Confirmer la vente
+            </button>
+            <a href="{{ url_for('sales.history') }}" class="btn btn-outline-secondary">
+              Annuler
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function onProductChange(select) {
+  const opt = select.options[select.selectedIndex];
+  const price = opt.dataset.price;
+  const stock = opt.dataset.stock;
+  const stockInfo = document.getElementById('stockInfo');
+  const stockAlert = document.getElementById('stockAlert');
+  const stockQty = document.getElementById('stockQty');
+  const qtyInput = document.getElementById('quantity');
+
+  if (price) {
+    document.getElementById('unit_price').value = Math.round(parseFloat(price));
+  }
+
+  if (stock !== undefined && stock !== '') {
+    stockInfo.classList.remove('d-none');
+    stockQty.textContent = stock;
+    qtyInput.max = stock;
+
+    if (parseInt(stock) === 0) {
+      stockAlert.className = 'alert alert-danger mb-0 py-2';
+    } else if (parseInt(stock) <= 5) {
+      stockAlert.className = 'alert alert-warning mb-0 py-2';
+    } else {
+      stockAlert.className = 'alert alert-success mb-0 py-2';
+    }
+  } else {
+    stockInfo.classList.add('d-none');
+  }
+
+  updateTotal();
+}
+
+function changeQty(delta) {
+  const input = document.getElementById('quantity');
+  const newVal = Math.max(1, parseInt(input.value || 1) + delta);
+  const max = parseInt(input.max);
+  input.value = (max && newVal > max) ? max : newVal;
+  updateTotal();
+}
+
+function updateTotal() {
+  const qty = parseFloat(document.getElementById('quantity').value) || 0;
+  const price = parseFloat(document.getElementById('unit_price').value) || 0;
+  const total = qty * price;
+  document.getElementById('totalDisplay').textContent =
+    Math.round(total).toLocaleString('fr-FR') + ' FCFA';
+}
+
+document.getElementById('unit_price').addEventListener('input', updateTotal);
+</script>
+{% endblock %}

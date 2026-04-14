@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Produits{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="bi bi-grid"></i> Produits</h4>
+  {% if session.role in ['admin', 'stock_manager'] %}
+  <a href="{{ url_for('products.add') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> Ajouter un produit
+  </a>
+  {% endif %}
+</div>
+
+<!-- Recherche et filtre -->
+<form method="GET" class="row g-2 mb-4">
+  <div class="col-md-5">
+    <div class="input-group">
+      <span class="input-group-text"><i class="bi bi-search"></i></span>
+      <input type="text" name="search" class="form-control" placeholder="Rechercher un produit..." value="{{ search }}" />
+    </div>
+  </div>
+  <div class="col-md-3">
+    <select name="category" class="form-select">
+      <option value="">Toutes les catégories</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-outline-primary w-100">Filtrer</button>
+  </div>
+  <div class="col-md-2">
+    <a href="{{ url_for('products.index') }}" class="btn btn-outline-secondary w-100">Réinitialiser</a>
+  </div>
+</form>
+
+{% if products %}
+<div class="row row-cols-1 row-cols-md-3 g-4">
+  {% for product in products %}
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      {% if product.image_path %}
+        <img src="{{ url_for('static', filename=product.image_path) }}" class="card-img-top product-img" alt="{{ product.name }}" />
+      {% else %}
+        <div class="card-img-top product-img-placeholder d-flex align-items-center justify-content-center bg-light">
+          <i class="bi bi-image text-muted" style="font-size:3rem;"></i>
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ product.name }}</h5>
+        {% if product.category %}
+          <span class="badge bg-secondary mb-2">{{ product.category }}</span>
+        {% endif %}
+        <p class="card-text text-muted small">{{ product.description or 'Aucune description' }}</p>
+        <p class="fw-bold text-primary fs-5">{{ "%.2f"|format(product.price) }} FCFA</p>
+      </div>
+      <div class="card-footer d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('products.detail', product_id=product.id) }}" class="btn btn-sm btn-outline-primary flex-fill">
+          <i class="bi bi-eye"></i> Détails
+        </a>
+
+        {% if session.role in ['admin', 'stock_manager'] %}
+        <a href="{{ url_for('products.edit', product_id=product.id) }}" class="btn btn-sm btn-outline-warning flex-fill">
+          <i class="bi bi-pencil"></i> Modifier
+        </a>
+        {% endif %}
+
+        {% if session.role == 'admin' %}
+        <form method="POST" action="{{ url_for('products.delete', product_id=product.id) }}"
+              onsubmit="return confirm('Supprimer définitivement ce produit ?')">
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i>
+          </button>
+        </form>
+
+        {% elif session.role == 'stock_manager' %}
+        <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                data-bs-target="#modalDelete{{ product.id }}">
+          <i class="bi bi-trash"></i> Demander suppression
+        </button>
+
+        <!-- Modal demande de suppression -->
+        <div class="modal fade" id="modalDelete{{ product.id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Demande de suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <form method="POST" action="{{ url_for('products.request_delete', product_id=product.id) }}">
+                <div class="modal-body">
+                  <p>Produit : <strong>{{ product.name }}</strong></p>
+                  <div class="mb-3">
+                    <label class="form-label">Raison de la suppression <span class="text-danger">*</span></label>
+                    <textarea name="reason" class="form-control" rows="3" required
+                              placeholder="Expliquez pourquoi ce produit doit être supprimé..."></textarea>
+                  </div>
+                  <p class="text-muted small">
+                    <i class="bi bi-info-circle"></i>
+                    La demande sera envoyée à l'administrateur pour validation.
+                  </p>
+                </div>
+                <div class="modal-footer">
+                  <button type="submit" class="btn btn-danger">Envoyer la demande</button>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-inbox" style="font-size:3rem;"></i>
+  <p class="mt-2">Aucun produit trouvé.</p>
+  {% if session.role in ['admin', 'stock_manager'] %}
+  <a href="{{ url_for('products.add') }}" class="btn btn-primary">Ajouter le premier produit</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

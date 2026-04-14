@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Gestion du stock{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="bi bi-archive"></i> Gestion du stock</h4>
+</div>
+
+{% if low_stock %}
+<div class="alert alert-danger">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <strong>{{ low_stock|length }} produit(s) en stock bas !</strong>
+  {% for s in low_stock %}
+    <span class="badge bg-danger ms-1">{{ s.name }} ({{ s.quantity }})</span>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card shadow">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>Produit</th>
+          <th>Catégorie</th>
+          <th>Prix</th>
+          <th>Quantité</th>
+          <th>Seuil min.</th>
+          <th>Statut</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in stocks %}
+        <tr>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.category or '-' }}</td>
+          <td>{{ "%.2f"|format(s.price) }} FCFA</td>
+          <td>
+            <span class="fw-bold {% if s.quantity <= s.min_quantity %}text-danger{% else %}text-success{% endif %}">
+              {{ s.quantity }}
+            </span>
+          </td>
+          <td>{{ s.min_quantity }}</td>
+          <td>
+            {% if s.quantity == 0 %}
+              <span class="badge bg-dark">Rupture</span>
+            {% elif s.quantity <= s.min_quantity %}
+              <span class="badge bg-danger">Stock bas</span>
+            {% else %}
+              <span class="badge bg-success">OK</span>
+            {% endif %}
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                    data-bs-target="#modalStock{{ s.product_id }}">
+              <i class="bi bi-pencil"></i> Modifier
+            </button>
+          </td>
+        </tr>
+
+        <!-- Modal mise à jour stock -->
+        <div class="modal fade" id="modalStock{{ s.product_id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Stock — {{ s.name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <form method="POST" action="{{ url_for('stock.update', product_id=s.product_id) }}">
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="form-label">Quantité en stock</label>
+                    <input type="number" name="quantity" class="form-control" value="{{ s.quantity }}" min="0" required />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Seuil minimum d'alerte</label>
+                    <input type="number" name="min_quantity" class="form-control" value="{{ s.min_quantity }}" min="0" required />
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="submit" class="btn btn-primary">Enregistrer</button>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

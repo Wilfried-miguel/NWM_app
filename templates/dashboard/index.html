@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-speedometer2"></i> Tableau de bord</h4>
+
+<!-- Cartes statistiques -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card text-white bg-primary shadow">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fs-5 fw-bold">{{ total_products }}</div>
+          <div class="small">Produits</div>
+        </div>
+        <i class="bi bi-grid fs-1 opacity-50"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-success shadow">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fs-5 fw-bold">{{ stats.total_sales or 0 }}</div>
+          <div class="small">Ventes totales</div>
+        </div>
+        <i class="bi bi-receipt fs-1 opacity-50"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-warning shadow">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fs-5 fw-bold">{{ "%.0f"|format(stats.total_revenue or 0) }} FCFA</div>
+          <div class="small">Chiffre d'affaires</div>
+        </div>
+        <i class="bi bi-cash-stack fs-1 opacity-50"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-danger shadow">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fs-5 fw-bold">{{ low_stock|length }}</div>
+          <div class="small">Alertes stock</div>
+        </div>
+        <i class="bi bi-exclamation-triangle fs-1 opacity-50"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Alertes admin -->
+{% if role == 'admin' and pending_deletions > 0 %}
+<div class="alert alert-danger d-flex align-items-center gap-2">
+  <i class="bi bi-trash fs-5"></i>
+  <span>
+    <strong>{{ pending_deletions }} demande(s) de suppression</strong> en attente de votre validation.
+    <a href="{{ url_for('delete_requests.index') }}" class="alert-link ms-2">Voir les demandes</a>
+  </span>
+</div>
+{% endif %}
+
+{% if pending_orders > 0 %}
+<div class="alert alert-warning d-flex align-items-center gap-2">
+  <i class="bi bi-truck fs-5"></i>
+  <span>
+    <strong>{{ pending_orders }} commande(s) fournisseur</strong> en attente de réception.
+    <a href="{{ url_for('suppliers.index') }}" class="alert-link ms-2">Voir les commandes</a>
+  </span>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Graphique ventes mensuelles -->
+  <div class="col-md-7">
+    <div class="card shadow h-100">
+      <div class="card-header"><strong>Ventes mensuelles</strong></div>
+      <div class="card-body">
+        <canvas id="chartMonthly"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top produits -->
+  <div class="col-md-5">
+    <div class="card shadow h-100">
+      <div class="card-header"><strong>Top 5 produits vendus</strong></div>
+      <div class="card-body">
+        {% if top_products %}
+          <canvas id="chartTop"></canvas>
+        {% else %}
+          <p class="text-muted text-center mt-4">Aucune vente enregistrée.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Alertes stock bas -->
+  <div class="col-12">
+    <div class="card shadow">
+      <div class="card-header bg-danger text-white">
+        <strong><i class="bi bi-exclamation-triangle"></i> Alertes stock bas</strong>
+      </div>
+      <div class="card-body p-0">
+        {% if low_stock %}
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr><th>Produit</th><th>Catégorie</th><th>Quantité</th><th>Seuil min.</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for s in low_stock %}
+            <tr>
+              <td>{{ s.name }}</td>
+              <td>{{ s.category or '-' }}</td>
+              <td class="text-danger fw-bold">{{ s.quantity }}</td>
+              <td>{{ s.min_quantity }}</td>
+              <td>
+                <a href="{{ url_for('suppliers.add') }}" class="btn btn-sm btn-outline-success me-1">
+                  <i class="bi bi-truck"></i> Commander
+                </a>
+                <a href="{{ url_for('stock.index') }}" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-archive"></i> Stock
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+          <p class="text-success text-center py-3 mb-0">
+            <i class="bi bi-check-circle"></i> Tous les stocks sont suffisants.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const monthlyData = {{ monthly | tojson }};
+const topData = {{ top_products | tojson }};
+
+if (monthlyData.length > 0) {
+  const labels = monthlyData.map(r => r.month).reverse();
+  const revenues = monthlyData.map(r => r.revenue).reverse();
+  new Chart(document.getElementById('chartMonthly'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: "Chiffre d'affaires (FCFA)", data: revenues,
+        backgroundColor: 'rgba(13,110,253,0.7)', borderRadius: 6 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+} else {
+  document.getElementById('chartMonthly').parentElement.innerHTML =
+    '<p class="text-muted text-center mt-4">Aucune donnée disponible.</p>';
+}
+
+if (topData.length > 0) {
+  new Chart(document.getElementById('chartTop'), {
+    type: 'doughnut',
+    data: {
+      labels: topData.map(r => r.name),
+      datasets: [{ data: topData.map(r => r.total_qty),
+        backgroundColor: ['#0d6efd','#198754','#ffc107','#dc3545','#6f42c1'] }]
+    },
+    options: { responsive: true }
+  });
+}
+</script>
+{% endblock %}

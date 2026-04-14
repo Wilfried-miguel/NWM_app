@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Modifier {{ user.username }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow">
+      <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="bi bi-pencil"></i> Modifier l'utilisateur</h5>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Nom d'utilisateur <span class="text-danger">*</span></label>
+            <input type="text" name="username" class="form-control" value="{{ user.username }}" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <input type="email" name="email" class="form-control" value="{{ user.email }}" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Rôle <span class="text-danger">*</span></label>
+            <select name="role" class="form-select" required>
+              <option value="seller" {% if user.role == 'seller' %}selected{% endif %}>Vendeur</option>
+              <option value="stock_manager" {% if user.role == 'stock_manager' %}selected{% endif %}>Gestionnaire de stock</option>
+              <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Administrateur</option>
+            </select>
+          </div>
+          <hr />
+          <p class="text-muted small"><i class="bi bi-info-circle"></i> Laissez les champs ci-dessous vides pour ne pas changer le mot de passe.</p>
+          <div class="mb-3">
+            <label class="form-label">Nouveau mot de passe</label>
+            <input type="password" name="password" class="form-control" placeholder="Laisser vide si inchangé" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Confirmer le nouveau mot de passe</label>
+            <input type="password" name="confirm_password" class="form-control" placeholder="Laisser vide si inchangé" />
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-check-lg"></i> Enregistrer les modifications
+            </button>
+            <a href="{{ url_for('users.index') }}" class="btn btn-secondary">Annuler</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

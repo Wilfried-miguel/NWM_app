@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Activité des vendeurs{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="bi bi-people"></i> Activité des vendeurs</h4>
+  <a href="{{ url_for('seller_activity.all_sessions') }}" class="btn btn-outline-primary">
+    <i class="bi bi-clock-history"></i> Voir toutes les sessions
+  </a>
+</div>
+
+{% if summary %}
+<div class="row g-3 mb-4">
+  {% for s in summary %}
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white"
+               style="width:48px;height:48px;font-size:1.3rem;">
+            {{ s.username[0].upper() }}
+          </div>
+          <div>
+            <h5 class="mb-0">{{ s.username }}</h5>
+            <span class="badge bg-primary">Vendeur</span>
+          </div>
+        </div>
+        <hr />
+        <div class="row text-center g-2">
+          <div class="col-4">
+            <div class="fw-bold fs-5 text-primary">{{ s.nb_sessions }}</div>
+            <div class="text-muted small">Sessions</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-5 text-success">
+              {% set h = (s.total_minutes // 60) %}
+              {% set m = (s.total_minutes % 60) %}
+              {{ h }}h{{ "%02d"|format(m) }}
+            </div>
+            <div class="text-muted small">Temps travaillé</div>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-5 text-warning">{{ s.nb_ventes }}</div>
+            <div class="text-muted small">Ventes</div>
+          </div>
+        </div>
+        <div class="text-center mt-2">
+          <div class="fw-bold text-success">{{ "%.0f"|format(s.total_ca) }} FCFA</div>
+          <div class="text-muted small">Chiffre d'affaires total</div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <a href="{{ url_for('seller_activity.all_sessions') }}?seller_id={{ s.id }}"
+           class="btn btn-sm btn-outline-primary w-100">
+          <i class="bi bi-clock-history"></i> Voir les sessions
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-people" style="font-size:3rem;"></i>
+  <p class="mt-2">Aucun vendeur enregistré.</p>
+</div>
+{% endif %}
+{% endblock %}
